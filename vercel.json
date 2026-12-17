@@ -1,0 +1,13 @@
+{
+  "framework": null,
+  "buildCommand": null,
+  "installCommand": "",
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/8", "destination": "/index.html" },
+    { "source": "/9", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/(fonts|vendor)/(.*)", "headers": [{ "key": "cache-control", "value": "public, max-age=604800" }] }
+  ]
+}
