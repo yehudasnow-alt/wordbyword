@@ -4,6 +4,7 @@
   "installCommand": "",
   "outputDirectory": "public",
   "rewrites": [
+    { "source": "/:c(8|9)/adventure", "destination": "/adventure.html" },
     { "source": "/8", "destination": "/index.html" },
     { "source": "/9", "destination": "/index.html" }
   ],

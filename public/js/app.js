@@ -16,7 +16,7 @@ const star = on => `<svg class="star ${on ? 'on' : ''}" viewBox="0 0 24 24" aria
 export const speaker = (w, label = 'השמע') => `<button class="spk" data-say="${esc(w)}" aria-label="${label}">${SPK}</button>`;
 
 const LEVELS = {
-  1: { name: 'עמק הביצים', verb: 'להכיר', how: 'הקש על כל ביצה עד שהיא נבקעת. בפנים מחכה יצור שמלמד אותך מילה. אחר כך תגלה מי מהם הוא מי.', file: 'l1' },
+  1: { name: 'עמק הביצים', verb: 'להכיר', how: 'הקש על ביצה והיא נבקעת מיד. בפנים מחכה יצור שמלמד אותך מילה. אחר כך תגלה מי מהם הוא מי.', file: 'l1' },
   2: { name: 'קרב הבלונים', verb: 'לזהות', how: 'למעלה כתובה מילה בעברית. כוון וירה על הבלון עם המילה הנכונה באנגלית.', file: 'l2' },
   3: { name: 'המרוץ הגדול', verb: 'להגיב מהר', how: 'מופיעה מילה באנגלית. בחר מסלול ועבור בשער עם התרגום הנכון. אפשר בחצים, בהחלקה או בהקשה.', file: 'l3' },
   4: { name: 'גשר האותיות', verb: 'לאיית', how: 'הקש על האותיות לפי הסדר. כל אות היא קרש בגשר, עד שעוברים לצד השני.', file: 'l4' },
@@ -61,12 +61,12 @@ function map() {
   const done = P.lv[5]?.stars > 0;
   screen('map', `${bar()}<svg class="road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${road}" class="r1"/><path d="${road}" class="r2"/></svg>
   <nav class="nodes" aria-label="שלבים">${[1, 2, 3, 4, 5].map((n, i) => { const L = P.lv[n], open = unlocked(n), part = L && !L.stars && L.done.length; return `<button class="node ${open ? '' : 'locked'} ${n === cur && !done ? 'cur' : ''}" data-n="${n}" style="left:${pos[i][0]}%;top:${pos[i][1]}%" aria-label="שלב ${n}: ${LEVELS[n].name}${open ? '' : ', נעול'}"><span class="isle"><span class="art">${ICONS[n]()}</span></span><span class="plate"><small>שלב ${n}</small><b>${LEVELS[n].name}</b><span class="st">${L?.stars ? [1, 2, 3].map(s => star(s <= L.stars)).join('') : part ? `<i class="mini"><i style="width:${L.done.length / W.length * 100}%"></i></i>` : open ? 'מתחילים!' : 'נעול'}</span></span>${n === cur ? `<span class="here">${avatarSVG(P.avatar, P.hat)}</span>` : ''}</button>`; }).join('')}</nav>
-  <footer class="dock"><button class="btn" data-go="album">אלבום היצורים</button><button class="btn" data-go="shop">חנות הכובעים</button><button class="btn" data-go="settings">הגדרות</button>${done ? '<button class="btn gold" data-go="cert">התעודה שלי</button>' : ''}</footer><p class="classbar" hidden></p>`);
+  <footer class="dock"><a class="btn gold" href="/${C.id}${location.search}">לליגה</a><button class="btn" data-go="album">אלבום היצורים</button><button class="btn" data-go="shop">חנות הכובעים</button><button class="btn" data-go="settings">הגדרות</button>${done ? '<button class="btn gold" data-go="cert">התעודה שלי</button>' : ''}</footer><p class="classbar" hidden></p>`);
   cleanup.push(backdrop(app, theme('map'), { horizon: tall ? .3 : .42, clouds: tall ? 5 : 8, trees: true }));
   on('.node', b => { const n = +b.dataset.n; if (unlocked(n)) intro(n); else { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); toast(`קודם מסיימים את שלב ${n - 1}`); } });
   on('[data-go]', b => ({ album, shop, settings, cert })[b.dataset.go]());
   const rs = () => { if ((innerHeight > innerWidth * 1.05) !== tall) map(); }; addEventListener('resize', rs); cleanup.push(() => removeEventListener('resize', rs));
-  const cb = app.querySelector('.classbar'); S.classStats(C.id).then(s => { if (!s || s.stars < 1 || !cb.isConnected) return; const goal = Math.ceil((s.stars + 1) / 50) * 50; cb.hidden = false; cb.innerHTML = `<span>${C.name} אספה ביחד <b>${s.stars}</b> כוכבים. היעד הבא: ${goal}</span><i class="mini"><i style="width:${s.stars / goal * 100}%"></i></i>`; });
+  const cb = app.querySelector('.classbar'); S.classStats(C.id).then(s => { if (!s || s.goals < 1 || !cb.isConnected) return; const goal = Math.ceil((s.goals + 1) / 250) * 250; cb.hidden = false; cb.innerHTML = `<span>${C.name} אספה ביחד <b>${s.goals}</b> שערים. היעד הבא: ${goal}</span><i class="mini"><i style="width:${s.goals / goal * 100}%"></i></i>`; });
 }
 export function toast(t, cls = '') { document.querySelector('.toast')?.remove(); const e = el(`<div class="toast ${cls}">${t}</div>`); document.body.append(e); live.textContent = e.textContent; setTimeout(() => e.remove(), 1700); }
 function modal(html, cls = '') {
@@ -88,7 +88,7 @@ function settings() {
   <label class="sw"><input type="checkbox" data-p="sound" ${prefs.sound ? 'checked' : ''}><span>צלילים והקראה</span></label><label class="sw"><input type="checkbox" data-p="music" ${prefs.music ? 'checked' : ''}><span>מוזיקת רקע</span></label>
   <p class="hint">${S.cloud === 'on' ? 'ההתקדמות נשמרת בענן. אפשר להמשיך מכל מכשיר עם השם והקוד.' : 'ההתקדמות נשמרת במכשיר הזה.'}${hasVoice() ? '' : ' במכשיר הזה לא נמצאה הקראה באנגלית, אז המילים יופיעו בכתב בלבד.'}</p><button class="btn" data-out>החלפת שחקן</button>`);
   m.querySelectorAll('[data-p]').forEach(i => i.onchange = () => { prefs[i.dataset.p] = i.checked; savePrefs(); });
-  m.querySelector('[data-out]').onclick = () => { if (S.cloud === 'on' || confirm('ההתקדמות נשמרה רק במכשיר הזה ותימחק. להחליף שחקן?')) { S.logout(); login(); } };
+  m.querySelector('[data-out]').onclick = () => { if (S.cloud === 'on' || confirm('ההתקדמות נשמרה רק במכשיר הזה ותימחק. להחליף שחקן?')) { S.logout(); location.href = '/' + C.id; } };
 }
 // ---------- שלב ----------
 function intro(n) {
@@ -115,8 +115,8 @@ async function play(n) {
     queue: q, next: () => q.shift(), left: () => q.length,
     others(w, k) { const bad = new Set([w.en]); for (const p of CLASH) if (p.includes(w.en)) p.forEach(x => bad.add(x)); return shuffle(W.filter(x => !bad.has(x.en))).slice(0, k); },
     coins(k) { S.P.coins += k; earned += k; hud(); },
-    right(w, x = innerWidth / 2, y = innerHeight / 2) { combo++; if (!st.done.includes(w.en)) st.done.push(w.en); const c = 2 + Math.min(combo, 5); S.P.coins += c; earned += c; sfx.right(combo); burst(x, y); if (combo % 5 === 0) { toast(`רצף של ${combo}! בונוס 10 מטבעות`, 'hot'); this.coins(10); } else if (Math.random() < .45) toast(PRAISE[Math.floor(Math.random() * PRAISE.length)]); hud(); S.save(); },
-    wrong(w, requeue = true) { combo = 0; st.wrong++; missed.add(w.en); S.P.miss[w.en] = (S.P.miss[w.en] || 0) + 1; sfx.wrong(); if (requeue) q.splice(Math.min(q.length, 3), 0, w); if (Math.random() < .5) toast(CHEER[Math.floor(Math.random() * CHEER.length)]); hud(); S.save(); },
+    right(w, x = innerWidth / 2, y = innerHeight / 2) { combo++; if (!st.done.includes(w.en)) st.done.push(w.en); S.mark(w.en, true, 1, 4); const c = 2 + Math.min(combo, 5); S.P.coins += c; earned += c; sfx.right(combo); burst(x, y); if (combo % 5 === 0) { toast(`רצף של ${combo}! בונוס 10 מטבעות`, 'hot'); this.coins(10); } else if (Math.random() < .45) toast(PRAISE[Math.floor(Math.random() * PRAISE.length)]); hud(); S.save(); },
+    wrong(w, requeue = true) { combo = 0; st.wrong++; missed.add(w.en); S.mark(w.en, false); sfx.wrong(); if (requeue) q.splice(Math.min(q.length, 3), 0, w); if (Math.random() < .5) toast(CHEER[Math.floor(Math.random() * CHEER.length)]); hud(); S.save(); },
     finish() { if (over || gone) return; over = true; st.plays++; const acc = W.length / (W.length + st.wrong), s = acc >= .85 ? 3 : acc >= .62 ? 2 : 1; const first = !st.stars; st.stars = Math.max(st.stars, s); st.done = []; st.wrong = 0; const bonus = 20 + s * 10; S.P.coins += bonus; earned += bonus; S.save(true); setTimeout(() => gone || end(n, s, earned, missed, first), 700); },
   };
   cleanup.push(() => { gone = true; speechSynthesis?.cancel?.(); });
@@ -140,6 +140,6 @@ async function cert() {
   const url = c.toDataURL('image/png'), m = modal(`<div class="ph"><h2>התעודה שלך</h2><button class="btn small" data-x>סגור</button></div><img class="cert" src="${url}" alt="תעודת אלוף המילים של ${esc(S.P.name)}"><a class="btn big" download="word-by-word.png" href="${url}">הורדת התעודה</a>`, 'wide'); rain(); return m;
 }
 // ---------- התחלה ----------
-const id = location.pathname.replace(/\W/g, '') || new URLSearchParams(location.search).get('class');
-if (CLASSES[id]) { C = CLASSES[id]; W = S.DEMO ? C.words.slice(0, DEMO_N) : C.words; document.body.dataset.cls = id; document.title = `Word by Word - ${C.name}`; S.resume(C.id) ? (map(), S.save(true)) : login(); } else portal();
+const id = location.pathname.match(/[89]/)?.[0] || new URLSearchParams(location.search).get('class');
+if (CLASSES[id]) { C = CLASSES[id]; W = S.DEMO ? C.words.slice(0, DEMO_N) : C.words; document.body.dataset.cls = id; document.title = `Word by Word - ${C.name}`; if (S.resume(C.id)) { map(); S.save(true); } else location.replace('/' + C.id); } else location.replace('/');
 if (S.DEMO) window.__wbw = { play, map, end, cert, S };

@@ -13,8 +13,7 @@ export default async function (c) {
     for (const w of group) {
       const b = el(`<button class="egg" aria-label="ביצה">${egg(w.en)}</button>`); let n = 0; box.append(b);
       b.onclick = async () => {
-        if (n > 2) return; n++; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 260);
-        if (n < 3) { c.sfx.crack(); b.innerHTML = egg(w.en, n); return; }
+        if (n) return; n = 1; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 260);
         const r = b.getBoundingClientRect(); c.sfx.hatch(); c.burst(r.x + r.width / 2, r.y + r.height / 2, { n: 34 });
         b.classList.add('out'); b.innerHTML = wordMonster(w); b.setAttribute('aria-label', w.he);
         await learn(c, w); if (!c.alive) return; if (++opened === group.length) all();

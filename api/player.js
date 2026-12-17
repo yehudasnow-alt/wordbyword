@@ -15,6 +15,9 @@ export default async function handler(req, res) {
       const clean = { name, hash, avatar: n(data?.avatar, 5), hat: data?.hat ? String(data.hat).slice(0, 12) : null, hats: words(data?.hats), coins: n(data?.coins, 99999), lv: {}, miss: {}, days: words(data?.days), t: Date.now() };
       for (const i of [1, 2, 3, 4, 5]) { const l = data?.lv?.[i]; if (l) clean.lv[i] = { done: words(l.done), stars: n(l.stars, 3), plays: n(l.plays, 999), wrong: n(l.wrong, 9999) }; }
       for (const [w, c] of Object.entries(data?.miss || {}).slice(0, 80)) clean.miss[String(w).slice(0, 30)] = n(c, 999);
+      Object.assign(clean, { w: {}, cov: {}, best: {}, xp: n(data?.xp, 999999), goals: n(data?.goals, 999999), num: n(data?.num, 99), cup: n(data?.cup, 1) });
+      for (const [w, m] of Object.entries(data?.w || {}).slice(0, 80)) clean.w[String(w).slice(0, 30)] = { s: n(m?.s, 5), n: n(m?.n, 9999), x: n(m?.x, 9999), h: n(m?.h, 2) };
+      for (const i of [1, 2, 3, 4, 5]) { if (data?.cov?.[i]) clean.cov[i] = words(data.cov[i]); if (data?.best?.[i]) clean.best[i] = n(data.best[i], 99999); }
       await redis('HSET', key(cls), id, JSON.stringify(clean)); return res.status(200).json({ ok: true });
     }
     res.status(400).json({ error: 'op' });
